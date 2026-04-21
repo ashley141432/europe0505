@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 歐洲蜜月之旅 ✈ 巴黎·里斯本·波多·巴塞隆納</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #1B3A5C;
+  --gold: #C9A84C;
+  --gold-light: #E8D5A0;
+  --cream: #FAF6F0;
+  --warm: #F5F1EB;
+  --dark: #2C2C2C;
+  --gray: #8A8A8A;
+  --white: #FFFFFF;
+  --paris: #3D6B99;
+  --lisbon: #D4853A;
+  --porto: #7B4B94;
+  --barcelona: #C0392B;
+  --shadow: 0 8px 32px rgba(27,58,92,0.12);
+  --shadow-hover: 0 12px 48px rgba(27,58,92,0.18);
+  --edit-highlight: #FFFDE7;
+  --edit-border: #FFD54F;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Noto Sans TC', sans-serif;
+  background: var(--cream);
+  color: var(--dark);
+  line-height: 1.7;
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== EDIT MODE ===== */
+.edit-toggle {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 999;
+  background: var(--navy);
+  color: var(--white);
+  border: none;
+  border-radius: 50px;
+  padding: 14px 24px;
+  font-size: 15px;
+  font-family: 'Noto Sans TC', sans-serif;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(27,58,92,0.35);
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.edit-toggle:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(27,58,92,0.45); }
+.edit-toggle.active { background: var(--gold); color: var(--dark); }
+
+body.editing [data-editable] {
+  outline: 2px dashed var(--edit-border);
+  outline-offset: 2px;
+  background: var(--edit-highlight);
+  border-radius: 4px;
+  cursor: text;
+  min-height: 1.2em;
+  padding: 2px 4px;
+  transition: all 0.2s;
+}
+body.editing [data-editable]:focus {
+  outline: 2px solid var(--gold);
+  background: #FFF9C4;
+}
+body.editing [data-editable]:hover {
+  outline-color: var(--gold);
+}
+
+/* Edit toolbar for activities */
+body.editing .activity { position: relative; }
+body.editing .activity:hover .act-controls { opacity: 1; }
+.act-controls {
+  position: absolute;
+  right: -4px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.act-btn {
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+.act-btn.del { background: #FFEBEE; color: #C62828; }
+.act-btn.del:hover { background: #C62828; color: #fff; }
+.act-btn.add { background: #E8F5E9; color: #2E7D32; }
+.act-btn.add:hover { background: #2E7D32; color: #fff; }
+
+/* Add day button */
+.add-day-btn {
+  display: none;
+  width: 100%;
+  padding: 16px;
+  border: 2px dashed var(--edit-border);
+  border-radius: 16px;
+  background: var(--edit-highlight);
+  color: var(--gold);
+  font-size: 15px;
+  font-family: 'Noto Sans TC', sans-serif;
+  font-weight: 500;
+  cursor: pointer;
+  margin-bottom: 28px;
+  transition: all 0.2s;
+}
+.add-day-btn:hover { background: #FFF9C4; border-color: var(--gold); }
+body.editing .add-day-btn { display: block; }
+
+/* Edit mode banner */
+.edit-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 200;
+  background: linear-gradient(135deg, #FFF8E1, #FFF3E0);
+  border-bottom: 2px solid var(--edit-border);
+  padding: 10px 20px;
+  text-align: center;
+  font-size: 13px;
+  color: #795548;
+  font-weight: 500;
+  transform: translateY(-100%);
+  transition: transform 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+body.editing .edit-banner { transform: translateY(0); }
+body.editing .nav-bar { top: 42px; }
+
+.save-json-btn {
+  padding: 5px 14px;
+  background: var(--navy);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 12px;
+  font-family: 'Noto Sans TC', sans-serif;
+  cursor: pointer;
+}
+.save-json-btn:hover { background: #2D5A87; }
+
+/* ===== HERO ===== */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 40px 24px;
+  background: linear-gradient(160deg, #1B3A5C 0%, #2D5A87 40%, #C9A84C 100%);
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.hero-plane {
+  font-size: 72px;
+  margin-bottom: 24px;
+  animation: float 3s ease-in-out infinite;
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.2));
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(-5deg); }
+  50% { transform: translateY(-12px) rotate(0deg); }
+}
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(36px, 7vw, 64px);
+  color: var(--white);
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+  text-shadow: 0 2px 20px rgba(0,0,0,0.2);
+}
+.hero .subtitle {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(16px, 3vw, 24px);
+  color: var(--gold-light);
+  font-style: italic;
+  margin-bottom: 32px;
+}
+.hero-divider { width: 80px; height: 2px; background: var(--gold); margin: 0 auto 24px; }
+.hero-info { color: rgba(255,255,255,0.85); font-size: 16px; font-weight: 300; line-height: 2; }
+.hero-info strong { color: var(--gold-light); font-weight: 500; }
+.hero-cities { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 32px; }
+.hero-cities span {
+  padding: 6px 20px;
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 24px;
+  color: var(--white);
+  font-size: 14px;
+  backdrop-filter: blur(4px);
+  background: rgba(255,255,255,0.08);
+}
+
+/* ===== NAV ===== */
+.nav-bar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--white);
+  box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  transition: top 0.3s;
+}
+.nav-bar::-webkit-scrollbar { display: none; }
+.nav-inner { display: flex; min-width: max-content; padding: 0 16px; }
+.nav-tab {
+  padding: 14px 18px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--gray);
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  white-space: nowrap;
+  transition: all 0.25s;
+  user-select: none;
+}
+.nav-tab:hover { color: var(--navy); }
+.nav-tab.active { color: var(--navy); border-bottom-color: var(--gold); }
+
+/* ===== DAY CARDS ===== */
+.container { max-width: 720px; margin: 0 auto; padding: 32px 20px 80px; }
+.day-card {
+  background: var(--white);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  margin-bottom: 28px;
+  overflow: hidden;
+  transition: box-shadow 0.3s;
+}
+.day-card:hover { box-shadow: var(--shadow-hover); }
+
+.day-header { display: flex; align-items: stretch; }
+.day-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px;
+  font-family: 'Playfair Display', serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--white);
+  min-width: 90px;
+  letter-spacing: 1px;
+}
+.day-badge.paris { background: var(--paris); }
+.day-badge.lisbon { background: var(--lisbon); }
+.day-badge.porto { background: var(--porto); }
+.day-badge.barcelona { background: var(--barcelona); }
+.day-badge.transit { background: linear-gradient(135deg, var(--navy), var(--gold)); }
+
+.day-title-area {
+  flex: 1;
+  padding: 14px 20px;
+  background: var(--warm);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.day-date { font-size: 15px; font-weight: 700; color: var(--navy); }
+.day-route { font-size: 13px; color: var(--gold); font-weight: 500; margin-top: 2px; }
+
+.day-body { padding: 20px 24px; }
+
+.activity {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(0,0,0,0.04);
+}
+.activity:last-child { border-bottom: none; }
+.activity-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.activity-icon.sight { background: #EBF3FF; }
+.activity-icon.transport { background: #FFF3E0; }
+.activity-icon.food { background: #FFF0F0; }
+.activity-icon.hotel { background: #F0FFF4; }
+.activity-text { font-size: 14px; line-height: 1.6; color: var(--dark); flex: 1; }
+.activity-text .time {
+  display: inline-block;
+  background: var(--warm);
+  padding: 1px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--navy);
+  margin-right: 6px;
+}
+.activity-text .note {
+  display: block;
+  font-size: 12px;
+  color: var(--gray);
+  margin-top: 2px;
+}
+
+.day-stay {
+  margin: 8px 24px 20px;
+  padding: 10px 16px;
+  background: var(--warm);
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--navy);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ===== BUDGET ===== */
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  color: var(--navy);
+  text-align: center;
+  margin: 48px 0 8px;
+  font-weight: 700;
+}
+.section-sub { text-align: center; color: var(--gray); font-size: 14px; margin-bottom: 28px; }
+
+.budget-card {
+  background: var(--white);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  margin-bottom: 28px;
+}
+.budget-card h3 {
+  padding: 16px 24px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--white);
+  background: var(--navy);
+}
+.budget-card h3.est { background: var(--gold); color: var(--dark); }
+.budget-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 24px;
+  font-size: 14px;
+  border-bottom: 1px solid rgba(0,0,0,0.04);
+}
+.budget-row:nth-child(even) { background: var(--warm); }
+.budget-row .label { flex: 1; }
+.budget-row .amount { font-weight: 500; color: var(--navy); min-width: 80px; text-align: right; }
+.budget-row .per { color: var(--gray); min-width: 80px; text-align: right; }
+.budget-total {
+  display: flex;
+  justify-content: space-between;
+  padding: 16px 24px;
+  font-size: 15px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--navy), #2D5A87);
+  color: var(--white);
+}
+.budget-total .per { color: var(--gold-light); min-width: 80px; text-align: right; }
+.budget-total .amount { min-width: 80px; text-align: right; }
+
+/* ===== CHECKLIST ===== */
+.checklist-card {
+  background: var(--white);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  margin-bottom: 28px;
+}
+.checklist-card h3 {
+  padding: 16px 24px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--white);
+  background: var(--navy);
+}
+.check-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 24px;
+  font-size: 14px;
+  border-bottom: 1px solid rgba(0,0,0,0.04);
+}
+.check-item:nth-child(even) { background: var(--warm); }
+.check-icon { font-size: 16px; flex-shrink: 0; cursor: pointer; }
+.check-label { flex: 1; }
+.check-who {
+  font-size: 12px;
+  padding: 2px 10px;
+  border-radius: 12px;
+  background: var(--warm);
+  color: var(--navy);
+  font-weight: 500;
+}
+.check-note { font-size: 12px; color: var(--gray); }
+
+/* ===== FOOTER ===== */
+.footer {
+  text-align: center;
+  padding: 40px 20px 60px;
+  color: var(--gray);
+  font-size: 13px;
+}
+.footer .hearts { font-size: 24px; margin-bottom: 8px; }
+
+/* ===== Toast ===== */
+.toast {
+  position: fixed;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--navy);
+  color: #fff;
+  padding: 12px 28px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0;
+  transition: all 0.3s;
+  z-index: 1000;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 480px) {
+  .day-badge { min-width: 70px; font-size: 13px; padding: 12px 14px; }
+  .day-body { padding: 16px 18px; }
+  .budget-row, .check-item { padding: 10px 18px; font-size: 13px; }
+  .edit-toggle { padding: 12px 18px; font-size: 13px; bottom: 16px; right: 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Edit banner -->
+<div class="edit-banner">
+  ✏️ 編輯模式：點擊任何黃色區域即可修改內容
+  <button class="save-json-btn" onclick="downloadHTML()">💾 下載修改後的網頁</button>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-plane">✈️</div>
+  <h1 data-editable>2026 歐洲蜜月之旅</h1>
+  <div class="subtitle" data-editable>Europe Honeymoon Trip</div>
+  <div class="hero-divider"></div>
+  <div class="hero-info">
+    <strong data-editable>2026.05.09 — 2026.05.23</strong><br>
+    <span data-editable>15 天 · 4 座城市 · 2 個人的旅程</span>
+  </div>
+  <div class="hero-cities">
+    <span data-editable>🇫🇷 巴黎</span>
+    <span data-editable>🇵🇹 里斯本</span>
+    <span data-editable>🇵🇹 波多</span>
+    <span data-editable>🇪🇸 巴塞隆納</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav-bar">
+  <div class="nav-inner" id="navInner"></div>
+</div>
+
+<!-- CONTENT -->
+<div class="container" id="mainContent"></div>
+
+<!-- Edit toggle -->
+<button class="edit-toggle" onclick="toggleEdit()">
+  <span id="editIcon">✏️</span>
+  <span id="editLabel">編輯模式</span>
+</button>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== DATA =====
+const days = [
+  { id:"day1", badge:"transit", date:"5/9（六）", route:"台北 → 杜拜 → 巴黎", activities:[
+    { icon:"transport", emoji:"✈", text:"EK387 台北桃園 → 杜拜（06:00 抵達）", time:"12:30", note:"前一晚 22:00 機場 Check in" },
+    { icon:"transport", emoji:"✈", text:"EK73 杜拜 → 巴黎戴高樂（13:30 抵達）", time:"08:20", note:"" },
+    { icon:"transport", emoji:"🚕", text:"巴黎機場 → 飯店（約一小時車程）", time:"", note:"" },
+    { icon:"sight", emoji:"🏛", text:"凱旋門 → 香榭麗舍大道散步 → 巴黎鐵塔", time:"", note:"傍晚每整點有燈光閃爍秀，夜景超美" },
+  ], stay:"住巴黎飯店" },
+  { id:"day2", badge:"paris", date:"5/10（日）", route:"巴黎 · 聖母院＆奧賽＆塞納河", activities:[
+    { icon:"sight", emoji:"⛪", text:"聖母院｜已預約登塔", time:"09:45", note:"2024 年底重新開放，不可錯過" },
+    { icon:"sight", emoji:"⛪", text:"聖徒禮拜堂＋古監獄｜已預約", time:"11:30", note:"哥德式彩色玻璃窗美到窒息" },
+    { icon:"sight", emoji:"🏛", text:"（可經過）歌劇院、馬德萊娜教堂", time:"", note:"" },
+    { icon:"sight", emoji:"🖼", text:"奧賽美術館｜看梵谷名作", time:"", note:"週一休館！無法預約，需現場排安檢" },
+    { icon:"sight", emoji:"🚢", text:"夜遊塞納河", time:"晚上", note:"從河上看巴黎夜景超浪漫" },
+  ], stay:"住巴黎飯店" },
+  { id:"day3", badge:"paris", date:"5/11（一）", route:"巴黎 · 羅浮宮＆橘園莫內", activities:[
+    { icon:"sight", emoji:"🖼", text:"羅浮宮｜已預約", time:"11:30", note:"週二休館！建議從地鐵站入口進入較快" },
+    { icon:"sight", emoji:"🖼", text:"橘園美術館｜莫內睡蓮真跡｜已預約", time:"16:00", note:"週二休館！橢圓展廳非常療癒" },
+  ], stay:"住巴黎飯店" },
+  { id:"day4", badge:"paris", date:"5/12（二）", route:"巴黎 · 凡爾賽宮＆瑪黑區", activities:[
+    { icon:"sight", emoji:"🏰", text:"凡爾賽宮｜已預約（車程約一小時）", time:"11:00", note:"週一休館！花園也值得逛，建議至少半天" },
+    { icon:"sight", emoji:"🚶", text:"瑪黑區逛逛", time:"", note:"巴黎最文青的區域，逛小店、喝咖啡" },
+  ], stay:"住巴黎飯店" },
+  { id:"day5", badge:"transit", date:"5/13（三）", route:"巴黎 ✈ 里斯本", activities:[
+    { icon:"transport", emoji:"🧳", text:"巴黎退房", time:"", note:"" },
+    { icon:"transport", emoji:"✈", text:"Transavia TO7644 Paris Orly → 13:30 Lisbon", time:"11:50", note:"" },
+    { icon:"transport", emoji:"🚕", text:"里斯本機場到市區搭 Uber（約台幣三百多）", time:"", note:"" },
+    { icon:"hotel", emoji:"🏨", text:"飯店 Check in", time:"", note:"" },
+  ], stay:"住里斯本飯店" },
+  { id:"day6", badge:"lisbon", date:"5/14（四）", route:"里斯本 · 老城區＆觀景台", activities:[
+    { icon:"sight", emoji:"🚃", text:"阿爾法瑪老城區｜搭 28 號復古電車穿梭巷弄", time:"", note:"" },
+    { icon:"sight", emoji:"🌅", text:"太陽門觀景台、恩寵觀景台、聖露西亞觀景台", time:"", note:"里斯本是七丘之城，登高看夕陽最美" },
+    { icon:"food", emoji:"🍰", text:"吃蛋塔、冰淇淋", time:"", note:"里斯本卡可考慮購買，含交通＋景點門票" },
+  ], stay:"住里斯本飯店" },
+  { id:"day7", badge:"lisbon", date:"5/15（五）", route:"里斯本 · 貝倫區一日遊", activities:[
+    { icon:"sight", emoji:"⛪", text:"熱羅尼莫斯修道院", time:"", note:"世界遺產！曼努埃爾式建築精華（週一休館）" },
+    { icon:"food", emoji:"🍰", text:"Pastéis de Belém 蛋塔創始店", time:"", note:"1837 年創立，撒肉桂粉和糖粉更好吃" },
+    { icon:"sight", emoji:"🏰", text:"貝倫塔", time:"", note:"河畔的世界遺產防禦塔，大航海時代象徵" },
+    { icon:"sight", emoji:"🗿", text:"發現者紀念碑", time:"", note:"傍晚來看夕陽，河面金光超美" },
+  ], stay:"住里斯本飯店" },
+  { id:"day8", badge:"transit", date:"5/16（六）", route:"里斯本 🚂 波多", activities:[
+    { icon:"transport", emoji:"🧳", text:"里斯本退房（民宿到車站 Uber 約 15 分鐘）", time:"", note:"" },
+    { icon:"transport", emoji:"🚂", text:"葡萄牙國鐵 Lisboa Santa Apolonia → Porto São Bento（約 3 小時）", time:"08:00", note:"" },
+    { icon:"hotel", emoji:"🏨", text:"飯店 Check in", time:"", note:"" },
+    { icon:"sight", emoji:"🚉", text:"聖本篤車站", time:"", note:"兩萬片藍白磁磚壁畫，世界最美車站之一" },
+    { icon:"food", emoji:"🍔", text:"帝國麥當勞", time:"", note:"世界最美麥當勞！水晶吊燈＋彩色玻璃" },
+  ], stay:"住波多飯店" },
+  { id:"day9", badge:"porto", date:"5/17（日）", route:"波多 · 經典巡禮", activities:[
+    { icon:"sight", emoji:"🌉", text:"路易一世大橋", time:"", note:"上層看全景、下層靠近河面，日落最美" },
+    { icon:"sight", emoji:"⛪", text:"波多主教座堂", time:"", note:"露台可看杜羅河和紅屋頂全景" },
+    { icon:"sight", emoji:"🔔", text:"教士教堂鐘樓", time:"", note:"波多最高點！爬 240 階看 360 度全景" },
+    { icon:"sight", emoji:"📚", text:"萊羅書店", time:"", note:"哈利波特靈感來源！需預約，門票可折抵購書" },
+  ], stay:"住波多飯店" },
+  { id:"day10", badge:"porto", date:"5/18（一）", route:"波多 · 自由活動日", activities:[
+    { icon:"sight", emoji:"🍷", text:"自由探索波多！", time:"", note:"推薦：河邊酒莊品嚐波特酒、逛 Bolhão 市場、Ribeira 河岸區" },
+  ], stay:"住波多飯店" },
+  { id:"day11", badge:"transit", date:"5/19（二）", route:"波多 ✈ 巴塞隆納", activities:[
+    { icon:"transport", emoji:"🧳", text:"波多退房", time:"", note:"" },
+    { icon:"transport", emoji:"🚕", text:"搭 Uber 到波多機場 OPO（約 30 分鐘）", time:"", note:"" },
+    { icon:"transport", emoji:"✈", text:"波多飛巴塞隆納（15:45 抵達）", time:"13:00", note:"" },
+    { icon:"hotel", emoji:"🏨", text:"飯店 Check in", time:"", note:"" },
+  ], stay:"住巴塞隆納飯店" },
+  { id:"day12", badge:"barcelona", date:"5/20（三）", route:"巴塞隆納 · 聖家堂朝聖", activities:[
+    { icon:"sight", emoji:"⛪", text:"聖家堂入場", time:"15:15", note:"高第畢生傑作，人類建築史上的奇蹟" },
+    { icon:"sight", emoji:"🗼", text:"誕生立面塔樓 Tower on the Nativity Facade", time:"16:00", note:"光線穿過彩色玻璃的效果令人屏息" },
+  ], stay:"住巴塞隆納飯店" },
+  { id:"day13", badge:"barcelona", date:"5/21（四）", route:"巴塞隆納 · 自由活動日", activities:[
+    { icon:"sight", emoji:"🌴", text:"自由探索巴塞隆納！", time:"", note:"推薦：蘭布拉大道、波蓋利亞市場、巴特婁之家、奎爾公園" },
+  ], stay:"住巴塞隆納飯店" },
+  { id:"day14", badge:"transit", date:"5/22（五）", route:"巴塞隆納 → 杜拜", activities:[
+    { icon:"transport", emoji:"🧳", text:"巴塞隆納退房", time:"", note:"" },
+    { icon:"transport", emoji:"🛫", text:"機場 Check in", time:"19:00", note:"" },
+    { icon:"transport", emoji:"✈", text:"EK188 巴塞隆納 → 杜拜（05:55+1 抵達）", time:"21:25", note:"" },
+  ], stay:"✈ 機上" },
+  { id:"day15", badge:"transit", date:"5/23（六）", route:"杜拜 → 台北 → 回家", activities:[
+    { icon:"transport", emoji:"✈", text:"EK386 杜拜 → 台北桃園（21:00 抵達）", time:"08:45", note:"" },
+    { icon:"transport", emoji:"🚗", text:"機場接送｜台北 → 台中", time:"", note:"" },
+  ], stay:"🏠 溫暖的家" },
+];
+
+const budget = [
+  { label:"阿聯酋來回機票", amount:"61,470", per:"30,735" },
+  { label:"巴黎 4 晚住宿", amount:"24,286", per:"12,143" },
+  { label:"里斯本 3 晚住宿", amount:"15,916", per:"7,958" },
+  { label:"波多 3 晚住宿", amount:"15,732", per:"7,866" },
+  { label:"巴塞隆納 3 晚住宿", amount:"17,196", per:"8,598" },
+  { label:"波多飛巴塞隆納", amount:"8,388", per:"4,194" },
+  { label:"巴黎到里斯本", amount:"14,632", per:"7,316" },
+  { label:"里斯本到波多火車", amount:"2,250", per:"1,125" },
+  { label:"聖家堂門票", amount:"2,663", per:"1,332" },
+  { label:"南山保險", amount:"5,514", per:"2,757" },
+  { label:"Paris Museum Pass", amount:"8,068", per:"4,034" },
+];
+
+const budgetEst = [
+  { label:"巴黎城市稅（到店付款）", amount:"2,475", per:"1,238" },
+  { label:"Paris Museum Pass（現場）", amount:"8,400", per:"4,200" },
+  { label:"里斯本卡", amount:"3,600", per:"1,800" },
+];
+
+const todos = [
+  { icon:"✅", label:"住宿", who:"A" },
+  { icon:"✅", label:"來回機票", who:"A" },
+  { icon:"✅", label:"歐洲線內機票", who:"A", note:"巴黎→里斯本、波多→巴塞隆納" },
+  { icon:"❌", label:"簽證", who:"A", note:"確認 ETIAS 是否需線上申請" },
+  { icon:"⬜", label:"換歐元", who:"A" },
+  { icon:"⬜", label:"炭吉安置", who:"", note:"先試試回埔里" },
+  { icon:"✅", label:"買防盜包", who:"A" },
+  { icon:"✅", label:"網卡", who:"A" },
+  { icon:"✅", label:"旅遊平安險＋不便險＋申根保險", who:"" },
+  { icon:"✅", label:"Paris Museum Pass", who:"" },
+  { icon:"✅", label:"訂里斯本到波多火車票", who:"", note:"3 月初訂" },
+  { icon:"✅", label:"羅浮宮預約", who:"" },
+  { icon:"⬜", label:"巴黎博物館預約", who:"", note:"4 月預約" },
+  { icon:"✅", label:"聖家堂預約", who:"" },
+  { icon:"⬜", label:"去程線上報到", who:"A" },
+  { icon:"⬜", label:"台灣機場接送", who:"" },
+  { icon:"⬜", label:"回程線上報到", who:"A" },
+  { icon:"⬜", label:"炭吉用品準備＆鑰匙給 Emma", who:"" },
+];
+
+const packing = [
+  { icon:"🔌", label:"轉接頭", note:"歐洲 220V 雙圓孔，需萬用轉接頭" },
+  { icon:"💊", label:"各種藥品", note:"感冒藥、胃藥及外傷藥品" },
+  { icon:"📄", label:"護照影本", note:"" },
+  { icon:"🪥", label:"牙膏牙刷組", note:"" },
+  { icon:"👜", label:"防盜包", note:"" },
+];
+
+// ===== RENDER =====
+function render() {
+  const nav = document.getElementById('navInner');
+  const main = document.getElementById('mainContent');
+  
+  // Nav
+  nav.innerHTML = days.map((d,i) => 
+    `<div class="nav-tab${i===0?' active':''}" data-target="${d.id}">D${i+1}</div>`
+  ).join('') + 
+  `<div class="nav-tab" data-target="budget">💰</div>` +
+  `<div class="nav-tab" data-target="todo">✅</div>`;
+  
+  // Days
+  let html = '';
+  days.forEach((d, di) => {
+    html += `<div class="day-card" id="${d.id}" data-day="${di}">
+      <div class="day-header">
+        <div class="day-badge ${d.badge}" data-editable data-field="badge-${di}">DAY ${di+1}</div>
+        <div class="day-title-area">
+          <div class="day-date" data-editable data-field="date-${di}">${d.date}</div>
+          <div class="day-route" data-editable data-field="route-${di}">${d.route}</div>
+        </div>
+      </div>
+      <div class="day-body" data-dayidx="${di}">`;
+    d.activities.forEach((a, ai) => {
+      html += `<div class="activity" data-actidx="${ai}">
+        <div class="activity-icon ${a.icon}">${a.emoji}</div>
+        <div class="activity-text">
+          ${a.time ? `<span class="time" data-editable data-field="time-${di}-${ai}">${a.time}</span>` : ''}
+          <span data-editable data-field="text-${di}-${ai}">${a.text}</span>
+          ${a.note ? `<span class="note" data-editable data-field="note-${di}-${ai}">${a.note}</span>` : `<span class="note" data-editable data-field="note-${di}-${ai}" style="display:none"></span>`}
+        </div>
+        <div class="act-controls">
+          <button class="act-btn del" title="刪除" onclick="deleteActivity(${di},${ai})">✕</button>
+          <button class="act-btn add" title="新增" onclick="addActivity(${di},${ai})">＋</button>
+        </div>
+      </div>`;
+    });
+    html += `</div>
+      <div class="day-stay">🏨 <span data-editable data-field="stay-${di}">${d.stay}</span></div>
+    </div>`;
+  });
+  
+  html += `<button class="add-day-btn" onclick="addDay()">＋ 新增一天</button>`;
+
+  // Budget
+  html += `<div id="budget">
+    <div class="section-title">💰 費用總覽</div>
+    <div class="section-sub">單位：新台幣（TWD）</div>
+    <div class="budget-card">
+      <h3>已確認費用</h3>
+      <div class="budget-row"><span class="label"><strong>項目</strong></span><span class="amount"><strong>總金額</strong></span><span class="per"><strong>每人</strong></span></div>
+      ${budget.map(b => `<div class="budget-row"><span class="label" data-editable>${b.label}</span><span class="amount" data-editable>${b.amount}</span><span class="per" data-editable>${b.per}</span></div>`).join('')}
+      <div class="budget-total"><span class="label">合計</span><span class="amount">176,115</span><span class="per">88,058</span></div>
+    </div>
+    <div class="budget-card">
+      <h3 class="est">預估額外費用</h3>
+      ${budgetEst.map(b => `<div class="budget-row"><span class="label" data-editable>${b.label}</span><span class="amount" data-editable>${b.amount}</span><span class="per" data-editable>${b.per}</span></div>`).join('')}
+    </div>
+  </div>`;
+
+  // Todo
+  html += `<div id="todo">
+    <div class="section-title">✅ 待辦事項</div>
+    <div class="section-sub">出發前確認清單</div>
+    <div class="checklist-card"><h3>行前準備</h3>
+      ${todos.map(t => `<div class="check-item">
+        <span class="check-icon" onclick="cycleCheck(this)">${t.icon}</span>
+        <span class="check-label" data-editable>${t.label}</span>
+        ${t.who ? `<span class="check-who" data-editable>${t.who}</span>` : ''}
+        ${t.note ? `<span class="check-note" data-editable>${t.note}</span>` : ''}
+      </div>`).join('')}
+    </div>
+    <div class="checklist-card"><h3>準備用品</h3>
+      ${packing.map(p => `<div class="check-item">
+        <span class="check-icon">${p.icon}</span>
+        <span class="check-label" data-editable>${p.label}</span>
+        ${p.note ? `<span class="check-note" data-editable>${p.note}</span>` : ''}
+      </div>`).join('')}
+    </div>
+  </div>`;
+
+  // Footer
+  html += `<div class="footer"><div class="hearts">💕</div>祝蜜月旅行平安順利、幸福滿滿！<br><span style="font-size:11px;color:#bbb;">2026 歐洲蜜月之旅行程表</span></div>`;
+
+  main.innerHTML = html;
+  bindNav();
+}
+
+// ===== NAV =====
+function bindNav() {
+  const tabs = document.querySelectorAll('.nav-tab');
+  const navBar = document.querySelector('.nav-bar');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = document.getElementById(tab.dataset.target);
+      if (!target) return;
+      const offset = navBar.offsetHeight + (document.body.classList.contains('editing') ? 54 : 12);
+      window.scrollTo({ top: target.getBoundingClientRect().top + window.pageYOffset - offset, behavior: 'smooth' });
+    });
+  });
+  
+  const sections = Array.from(tabs).map(t => ({ tab: t, el: document.getElementById(t.dataset.target) })).filter(s => s.el);
+  function updateActive() {
+    const offset = navBar.offsetHeight + 60;
+    let current = sections[0];
+    for (const s of sections) {
+      if (s.el.getBoundingClientRect().top <= offset) current = s;
+    }
+    tabs.forEach(t => t.classList.remove('active'));
+    current.tab.classList.add('active');
+    current.tab.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }
+  window.addEventListener('scroll', updateActive, { passive: true });
+}
+
+// ===== EDIT MODE =====
+let isEditing = false;
+
+function toggleEdit() {
+  isEditing = !isEditing;
+  document.body.classList.toggle('editing', isEditing);
+  const btn = document.querySelector('.edit-toggle');
+  const icon = document.getElementById('editIcon');
+  const label = document.getElementById('editLabel');
+  
+  if (isEditing) {
+    btn.classList.add('active');
+    icon.textContent = '✅';
+    label.textContent = '完成編輯';
+    document.querySelectorAll('[data-editable]').forEach(el => el.contentEditable = 'true');
+    showToast('✏️ 點擊黃色區域即可編輯文字');
+  } else {
+    btn.classList.remove('active');
+    icon.textContent = '✏️';
+    label.textContent = '編輯模式';
+    document.querySelectorAll('[data-editable]').forEach(el => el.contentEditable = 'false');
+    showToast('✅ 已退出編輯模式');
+  }
+}
+
+// ===== ACTIVITY EDIT =====
+function deleteActivity(dayIdx, actIdx) {
+  if (!confirm('確定要刪除這個項目嗎？')) return;
+  days[dayIdx].activities.splice(actIdx, 1);
+  render();
+  showToast('🗑️ 已刪除');
+  if (isEditing) {
+    document.querySelectorAll('[data-editable]').forEach(el => el.contentEditable = 'true');
+  }
+}
+
+function addActivity(dayIdx, afterIdx) {
+  days[dayIdx].activities.splice(afterIdx + 1, 0, {
+    icon: "sight", emoji: "📌", text: "新行程（點擊編輯）", time: "", note: ""
+  });
+  render();
+  showToast('➕ 已新增項目');
+  if (isEditing) {
+    document.querySelectorAll('[data-editable]').forEach(el => el.contentEditable = 'true');
+  }
+}
+
+function addDay() {
+  const n = days.length + 1;
+  days.push({
+    id: `day${n}`,
+    badge: "transit",
+    date: `新的一天`,
+    route: "點擊編輯路線",
+    activities: [{ icon:"sight", emoji:"📌", text:"點擊編輯行程內容", time:"", note:"" }],
+    stay: "住宿地點"
+  });
+  render();
+  showToast(`➕ 已新增 DAY ${n}`);
+  if (isEditing) {
+    document.querySelectorAll('[data-editable]').forEach(el => el.contentEditable = 'true');
+  }
+  document.getElementById(`day${n}`).scrollIntoView({ behavior: 'smooth' });
+}
+
+// ===== CHECK CYCLE =====
+function cycleCheck(el) {
+  const states = ['⬜', '✅', '❌'];
+  const idx = states.indexOf(el.textContent);
+  el.textContent = states[(idx + 1) % states.length];
+}
+
+// ===== DOWNLOAD =====
+function downloadHTML() {
+  // Collect current edits back
+  showToast('💾 正在準備下載...');
+  setTimeout(() => {
+    const clone = document.documentElement.cloneNode(true);
+    // Remove editing states
+    clone.querySelector('body').classList.remove('editing');
+    clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+    const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
+    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '歐洲蜜月行程.html';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast('✅ 已下載！可重新上傳到 GitHub Pages');
+  }, 300);
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ===== INIT =====
+render();
+</script>
+</body>
+</html>
